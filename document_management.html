@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>National Identity Gateway - Case & Document Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'saffron': '#FF671F',
+                        'saffron-light': '#FFF3EB',
+                        'flag-green': '#046A38',
+                        'flag-green-light': '#E6F4ED',
+                        'flag-navy': '#000080',
+                        'panel-dark': '#09152A', 
+                        'text-primary': '#111827',
+                        'text-secondary': '#4B5563',
+                        'text-muted': '#9CA3AF',
+                        'card-bg': '#FFFFFF',
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                        '3xl': '2rem',
+                    },
+                    boxShadow: {
+                        'subtle': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'glow-green': '0 0 15px rgba(4, 106, 56, 0.3)',
+                        'glow-saffron': '0 0 15px rgba(255, 103, 31, 0.3)',
+                        'tricolor': '0 10px 30px -5px rgba(255, 103, 31, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #0B132B 0%, #1C2541 45%, #0F172A 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1E293B;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1440px;
+            background: rgba(248, 250, 252, 0.98);
+            backdrop-filter: blur(16px);
+            border-radius: 2rem;
+            overflow: hidden;
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.35), 0 0 20px rgba(255, 103, 31, 0.15);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tricolor-header-bar {
+            height: 6px;
+            width: 100%;
+            background: linear-gradient(120deg, #FF671F 0%, #FF671F 30%, #FFFFFF 30%, #FFFFFF 35%, #000080 35%, #000080 65%, #046A38 65%, #046A38 100%);
+        }
+
+        .chakra-spin:hover {
+            animation: spin 10s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        .tab-btn-active {
+            background: linear-gradient(135deg, #000080 0%, #1E1B4B 100%);
+            color: #FFFFFF !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 128, 0.3);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 128, 0.2);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container p-4 sm:p-6 md:p-8 flex flex-col gap-6">
+        <div class="tricolor-header-bar absolute top-0 left-0 right-0"></div>
+        
+        <!-- Navigation Header -->
+        <header class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pb-4 border-b border-gray-200/80 mt-1">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('dashboard')">
+                <div class="w-10 h-10 rounded-2xl bg-white flex items-center justify-center border border-gray-200 shadow-sm text-flag-navy shrink-0">
+                    <i class="fa-solid fa-dharmachakra text-xl chakra-spin"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-black tracking-widest text-saffron uppercase">Government of India</span>
+                        <span class="text-[9px] bg-emerald-100 text-flag-green font-bold px-2 py-0.5 rounded-full">Encrypted</span>
+                    </div>
+                    <h1 class="text-base sm:text-lg font-extrabold text-flag-navy tracking-tight leading-none mt-0.5">National Identity Gateway</h1>
+                </div>
+            </div>
+
+            <!-- Central Nav Tabs -->
+            <nav class="flex items-center gap-1 bg-white p-1.5 rounded-2xl border border-gray-200 shadow-sm self-center lg:self-auto overflow-x-auto max-w-full">
+                <button id="nav-dash" onclick="switchView('dashboard')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-flag-navy text-white flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </button>
+                <button id="nav-cases" onclick="switchView('cases')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-gray-600 hover:bg-gray-100 flex items-center gap-2">
+                    <i class="fa-solid fa-folder-open"></i> Cases
+                </button>
+                <button id="nav-docs" onclick="switchView('documents')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-gray-600 hover:bg-gray-100 flex items-center gap-2">
+                    <i class="fa-regular fa-file-lines"></i> Document Hub
+                </button>
+                <button onclick="showToast('Audit Log sync active: AES-256 Verified')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-gray-600 hover:bg-gray-100 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved"></i> Audit Logs
+                </button>
+            </nav>
+
+            <!-- Language & Search Bar -->
+            <div class="flex items-center gap-2 sm:gap-3 justify-end flex-wrap sm:flex-nowrap">
+                <div class="relative group">
+                    <button class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-flag-navy shadow-sm hover:border-saffron hover:bg-orange-50/50 transition-all">
+                        <i class="fa-solid fa-globe text-saffron text-sm"></i>
+                        <span id="currentLangLabel">English</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 group-hover:rotate-180 transition-transform"></i>
+                    </button>
+                    <div class="absolute right-0 top-full mt-1.5 w-44 bg-white rounded-2xl border border-gray-200 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 p-1.5 space-y-0.5">
+                        <button onclick="changeLanguage('en', 'English')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-saffron-light hover:text-saffron flex items-center justify-between text-gray-700">
+                            <span>English</span> <span class="text-[10px] text-gray-400">EN</span>
+                        </button>
+                        <button onclick="changeLanguage('hi', 'हिन्दी')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-saffron-light hover:text-saffron flex items-center justify-between text-gray-700">
+                            <span>हिन्दी</span> <span class="text-[10px] text-gray-400">HI</span>
+                        </button>
+                        <button onclick="changeLanguage('ta', 'தமிழ்')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-saffron-light hover:text-saffron flex items-center justify-between text-gray-700">
+                            <span>தமிழ்</span> <span class="text-[10px] text-gray-400">TA</span>
+                        </button>
+                        <button onclick="changeLanguage('bn', 'বাংলা')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-saffron-light hover:text-saffron flex items-center justify-between text-gray-700">
+                            <span>বাংলা</span> <span class="text-[10px] text-gray-400">BN</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative flex-1 sm:w-56">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-saffron"></i>
+                    <input 
+                        type="text" 
+                        id="globalSearchInput"
+                        onkeyup="handleGlobalSearch(event)"
+                        placeholder="Search cases, FIR, officer..." 
+                        class="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-gray-200 text-xs font-medium text-text-primary focus:outline-none focus:ring-2 focus:ring-saffron/40 shadow-sm"
+                    />
+                </div>
+
+                <button onclick="showToast('No unread notifications')" class="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:text-saffron transition-colors relative shadow-sm shrink-0">
+                    <i class="fa-regular fa-bell text-sm"></i>
+                    <span class="absolute top-2 right-2 w-2 h-2 bg-saffron rounded-full"></span>
+                </button>
+
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-saffron via-flag-navy to-flag-green text-white flex items-center justify-center font-bold text-xs shadow shrink-0">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- VIEW 1: DASHBOARD OVERVIEW -->
+        <main id="view-dashboard" class="flex flex-col gap-6 animate-fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">Dashboard</h2>
+                    <p class="text-text-secondary text-xs sm:text-sm mt-0.5">National Security Identity Operations & Investigation Portal</p>
+                </div>
+                <div class="flex items-center gap-2 text-flag-green text-xs font-bold bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200/80 self-start sm:self-auto shadow-sm">
+                    <span class="w-2.5 h-2.5 rounded-full bg-flag-green animate-pulse"></span>
+                    Gateway Online & Syncing
+                </div>
+            </div>
+
+            <!-- Stat Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div onclick="switchView('cases')" class="group bg-card-bg rounded-2xl p-5 shadow-subtle border-t-4 border-t-saffron border-x border-b border-gray-200 hover:border-saffron/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-pointer">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-11 h-11 rounded-xl bg-orange-50 text-saffron flex items-center justify-center text-lg group-hover:bg-saffron group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
+                        <span class="text-[11px] font-bold text-saffron bg-orange-50 px-2 py-0.5 rounded-full border border-orange-200">+2 New</span>
+                    </div>
+                    <p class="text-[11px] font-bold text-text-muted uppercase tracking-wider mb-1">Active Cases</p>
+                    <div class="flex items-baseline justify-between">
+                        <h3 id="statActiveCasesCount" class="text-3xl font-black text-text-primary">3</h3>
+                        <span class="text-xs font-semibold text-saffron group-hover:translate-x-1 transition-transform flex items-center gap-1">
+                            View all <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <div onclick="switchView('documents')" class="group bg-card-bg rounded-2xl p-5 shadow-subtle border-t-4 border-t-flag-navy border-x border-b border-gray-200 hover:border-flag-navy/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-pointer">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-11 h-11 rounded-xl bg-blue-50 text-flag-navy flex items-center justify-center text-lg group-hover:bg-flag-navy group-hover:text-white transition-colors">
+                            <i class="fa-regular fa-file-lines"></i>
+                        </div>
+                        <span class="text-[11px] font-bold text-flag-navy bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">Verified</span>
+                    </div>
+                    <p class="text-[11px] font-bold text-text-muted uppercase tracking-wider mb-1">Total Documents</p>
+                    <div class="flex items-baseline justify-between">
+                        <h3 id="statTotalDocsCount" class="text-3xl font-black text-text-primary">4</h3>
+                        <span class="text-xs font-semibold text-flag-navy group-hover:translate-x-1 transition-transform flex items-center gap-1">
+                            Browse <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <div onclick="switchView('cases')" class="group bg-card-bg rounded-2xl p-5 shadow-subtle border-t-4 border-t-flag-green border-x border-b border-gray-200 hover:border-flag-green/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-pointer">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-flag-green flex items-center justify-center text-lg group-hover:bg-flag-green group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                        <span class="text-[11px] font-bold text-flag-green bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">My Tasks</span>
+                    </div>
+                    <p class="text-[11px] font-bold text-text-muted uppercase tracking-wider mb-1">Assigned to Me</p>
+                    <div class="flex items-baseline justify-between">
+                        <h3 class="text-3xl font-black text-text-primary">2</h3>
+                        <span class="text-xs font-semibold text-flag-green group-hover:translate-x-1 transition-transform flex items-center gap-1">
+                            Review <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <div onclick="showToast('High Security Priority Alert: Active Biometric Sync Filter')" class="group bg-card-bg rounded-2xl p-5 shadow-subtle border-t-4 border-t-red-500 border-x border-b border-gray-200 hover:border-red-400 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-pointer">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-lg group-hover:bg-red-600 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <span class="flex h-3 w-3 relative">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                        </span>
+                    </div>
+                    <p class="text-[11px] font-bold text-red-600 uppercase tracking-wider mb-1">Security Alerts</p>
+                    <div class="flex items-baseline justify-between">
+                        <h3 class="text-3xl font-black text-text-primary">1</h3>
+                        <span class="text-xs font-semibold text-red-600 group-hover:translate-x-1 transition-transform flex items-center gap-1">
+                            Inspect <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Panel -->
+            <div class="bg-panel-dark text-white rounded-3xl p-6 flex flex-col gap-5 shadow-2xl relative overflow-hidden border border-slate-800">
+                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-saffron via-white to-flag-green opacity-90"></div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-saffron border border-white/10">
+                            <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+                        </div>
+                        <div>
+                            <span class="text-saffron text-[10px] font-extrabold tracking-widest uppercase flex items-center gap-1.5">
+                                Realtime Encryption Log <span class="w-1.5 h-1.5 rounded-full bg-flag-green"></span>
+                            </span>
+                            <h3 class="text-lg font-bold text-white">Recent System Activity</h3>
+                        </div>
+                    </div>
+                    <button onclick="switchView('cases')" class="text-xs text-saffron hover:text-white font-semibold transition-colors flex items-center gap-1.5 self-start sm:self-auto">
+                        View All Cases <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div onclick="openDocumentDetails('FIR_001.pdf')" class="bg-[#101E36] rounded-2xl p-4 border border-saffron/20 hover:border-saffron/60 hover:bg-[#152745] transition-all cursor-pointer group">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-saffron/15 text-saffron flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-file-arrow-up text-xs"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-xs text-white group-hover:text-saffron transition-colors">FIR_001.pdf uploaded</h4>
+                                <p class="text-[11px] text-gray-300 mt-0.5">Added to CASE-001 (Fraud Investigation)</p>
+                                <span class="text-[10px] text-saffron/90 font-medium block mt-2">10 mins ago • Officer A</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div onclick="openCaseDetail('CASE-002')" class="bg-[#101E36] rounded-2xl p-4 border border-blue-500/20 hover:border-blue-400 hover:bg-[#152745] transition-all cursor-pointer group">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-user-plus text-xs"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-xs text-white group-hover:text-blue-300 transition-colors">Case CASE-002 Assigned</h4>
+                                <p class="text-[11px] text-gray-300 mt-0.5">Assigned to Insp. Priya Verma</p>
+                                <span class="text-[10px] text-blue-300 font-medium block mt-2">1 hour ago • Admin Node</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div onclick="openDocumentDetails('Legal_Brief_003.pdf')" class="bg-[#101E36] rounded-2xl p-4 border border-emerald-500/20 hover:border-emerald-400 hover:bg-[#152745] transition-all cursor-pointer group">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-shield-check text-xs"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-xs text-white group-hover:text-emerald-300 transition-colors">SHA-256 Hash Verified</h4>
+                                <p class="text-[11px] text-gray-300 mt-0.5">Legal_Brief_003.pdf integrity verified</p>
+                                <span class="text-[10px] text-emerald-400 font-medium block mt-2">3 hours ago • System Audit</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- VIEW 2: CASES LIST SCREEN -->
+        <main id="view-cases" class="hidden flex-col gap-6 animate-fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-flag-navy tracking-tight">ACTIVE INVESTIGATION CASES</h2>
+                    <p class="text-xs sm:text-sm text-text-secondary mt-0.5">Manage identity cases, assign investigators, and review legal briefs</p>
+                </div>
+                
+                <button onclick="toggleModal('modal-create-case', true)" class="bg-saffron hover:bg-orange-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2 self-start sm:self-auto">
+                    <i class="fa-solid fa-folder-plus"></i> Create New Case
+                </button>
+            </div>
+
+            <!-- Case Filter Bar -->
+            <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-subtle flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+                    <button onclick="filterCases('ALL')" id="case-filter-ALL" class="px-4 py-2 rounded-xl text-xs font-bold transition-all bg-flag-navy text-white shadow-sm">
+                        All Cases (<span id="count-all">3</span>)
+                    </button>
+                    <button onclick="filterCases('ACTIVE')" id="case-filter-ACTIVE" class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-gray-600 hover:bg-gray-100">
+                        Active (<span id="count-active">1</span>)
+                    </button>
+                    <button onclick="filterCases('PENDING')" id="case-filter-PENDING" class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-gray-600 hover:bg-gray-100">
+                        Pending (<span id="count-pending">1</span>)
+                    </button>
+                    <button onclick="filterCases('CLOSED')" id="case-filter-CLOSED" class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-gray-600 hover:bg-gray-100">
+                        Closed (<span id="count-closed">1</span>)
+                    </button>
+                </div>
+
+                <div class="relative flex-1 md:max-w-xs">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-saffron"></i>
+                    <input 
+                        type="text" 
+                        id="caseSearchInput"
+                        onkeyup="renderCasesTable()"
+                        placeholder="Search cases or officers..." 
+                        class="w-full pl-9 pr-4 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-saffron/40"
+                    />
+                </div>
+            </div>
+
+            <!-- Cases Table -->
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-subtle overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-white text-[11px] uppercase tracking-wider font-extrabold">
+                                <th class="py-4 px-5">Case ID & Title</th>
+                                <th class="py-4 px-5">Classification</th>
+                                <th class="py-4 px-5">Lead Officer</th>
+                                <th class="py-4 px-5">Status</th>
+                                <th class="py-4 px-5 text-center">Docs</th>
+                                <th class="py-4 px-5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="casesTableBody" class="divide-y divide-gray-100 text-xs text-text-primary">
+                            <!-- JS Populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- VIEW 3: CASE DETAIL SCREEN -->
+        <main id="view-case-detail" class="hidden flex-col gap-5 animate-fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-gray-200 shadow-subtle">
+                <div class="flex items-center gap-3">
+                    <button onclick="switchView('cases')" class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-saffron hover:text-white flex items-center justify-center text-gray-600 transition-colors">
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="detailCaseId" class="text-xs font-extrabold text-saffron">CASE-001</span>
+                            <span class="text-gray-300">•</span>
+                            <span id="detailCaseBadge" class="text-[10px] bg-emerald-100 text-flag-green font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-flag-green animate-pulse"></span> ACTIVE
+                            </span>
+                        </div>
+                        <h2 id="detailCaseTitle" class="text-xl sm:text-2xl font-black text-flag-navy tracking-tight mt-0.5">Fraud Investigation</h2>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 self-start sm:self-auto">
+                    <button onclick="toggleModal('modal-upload-doc', true)" class="bg-flag-green hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-file-circle-plus"></i> Upload Document
+                    </button>
+                    <button onclick="showToast('Case brief exported as encrypted PDF')" class="bg-white border border-gray-200 hover:bg-gray-50 text-flag-navy text-xs font-bold px-3 py-2 rounded-xl transition-all flex items-center gap-1">
+                        <i class="fa-solid fa-file-export text-saffron"></i> Export Brief
+                    </button>
+                </div>
+            </div>
+
+            <!-- Case Navigation Tabs -->
+            <div class="flex items-center gap-2 border-b border-gray-200 pb-2 overflow-x-auto">
+                <button id="c-tab-overview" onclick="switchCaseTab('overview')" class="case-detail-tab px-4 py-2 rounded-xl text-xs font-bold transition-all tab-btn-active">
+                    <i class="fa-solid fa-circle-info mr-1"></i> Overview
+                </button>
+                <button id="c-tab-documents" onclick="switchCaseTab('documents')" class="case-detail-tab px-4 py-2 rounded-xl text-xs font-bold transition-all text-text-secondary hover:bg-gray-200/60">
+                    <i class="fa-regular fa-folder-closed mr-1"></i> Documents <span id="docTabBadge" class="ml-1 bg-saffron text-white text-[10px] px-1.5 py-0.2 rounded-full">3</span>
+                </button>
+                <button id="c-tab-officers" onclick="switchCaseTab('officers')" class="case-detail-tab px-4 py-2 rounded-xl text-xs font-bold transition-all text-text-secondary hover:bg-gray-200/60">
+                    <i class="fa-solid fa-users mr-1"></i> Assigned Officers
+                </button>
+                <button id="c-tab-activity" onclick="switchCaseTab('activity')" class="case-detail-tab px-4 py-2 rounded-xl text-xs font-bold transition-all text-text-secondary hover:bg-gray-200/60">
+                    <i class="fa-solid fa-timeline mr-1"></i> Activity
+                </button>
+            </div>
+
+            <!-- TAB CONTENT 1: OVERVIEW -->
+            <div id="ctab-content-overview" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-gray-200 shadow-subtle flex flex-col gap-5">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                        <h3 class="font-bold text-base text-flag-navy flex items-center gap-2">
+                            <i class="fa-solid fa-shield-cat text-saffron"></i> Case Information
+                        </h3>
+                        <span class="text-[11px] font-semibold text-gray-500">Classification: Level 3 Clearance</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
+                            <span class="text-text-muted uppercase text-[10px] font-bold block mb-1">Created Date</span>
+                            <span id="detailCreatedDate" class="font-extrabold text-flag-navy text-sm">12 August 2026</span>
+                        </div>
+                        <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
+                            <span class="text-text-muted uppercase text-[10px] font-bold block mb-1">Classification</span>
+                            <span id="detailClassification" class="font-extrabold text-saffron text-sm">Financial Fraud & Identity Theft</span>
+                        </div>
+                        <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
+                            <span class="text-text-muted uppercase text-[10px] font-bold block mb-1">Lead Investigator</span>
+                            <span id="detailLeadOfficer" class="font-extrabold text-flag-green text-sm">Sgt. Rajesh Kumar</span>
+                        </div>
+                        <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
+                            <span class="text-text-muted uppercase text-[10px] font-bold block mb-1">Target Jurisdiction</span>
+                            <span class="font-extrabold text-flag-navy text-sm">RBI Cyber & Enforcement Directorate</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold text-text-muted uppercase tracking-wider mb-2">Case Description</h4>
+                        <div class="p-4 bg-gray-50 rounded-xl border border-gray-100 text-xs text-text-secondary leading-relaxed">
+                            <p id="detailDescription">
+                                Investigation into unauthorized identity spoofing, illegal bank account creations, and multi-tier fraudulent financial transfers detected across regional identity nodes. Case tagged for priority surveillance and biometric cross-verification.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-2">
+                        <h4 class="text-xs font-bold text-text-muted uppercase tracking-wider mb-3">Investigation Stages</h4>
+                        <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+                            <div class="p-2.5 rounded-xl bg-emerald-50 text-flag-green font-bold border border-emerald-200 flex flex-col items-center gap-1">
+                                <i class="fa-solid fa-circle-check"></i> 1. FIR Registered
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-blue-50 text-flag-navy font-bold border border-blue-200 flex flex-col items-center gap-1">
+                                <i class="fa-solid fa-spinner animate-spin"></i> 2. Evidence Analysis
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-gray-100 text-gray-400 font-medium border border-gray-200 flex flex-col items-center gap-1">
+                                <i class="fa-regular fa-circle"></i> 3. Court Filing
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Quick Documents Box -->
+                <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-subtle flex flex-col gap-4">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                        <h3 class="font-bold text-base text-flag-navy flex items-center gap-2">
+                            <i class="fa-regular fa-file-lines text-saffron"></i> Case Documents
+                        </h3>
+                        <button onclick="switchCaseTab('documents')" class="text-xs text-saffron hover:underline font-bold">See all</button>
+                    </div>
+
+                    <div class="flex flex-col gap-2.5" id="quickDocOverviewList">
+                        <!-- JS populated -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB CONTENT 2: DOCUMENTS -->
+            <div id="ctab-content-documents" class="hidden flex-col gap-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-subtle">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+                    <div>
+                        <h3 class="font-bold text-lg text-flag-navy">Attached Evidentiary Documents</h3>
+                        <p class="text-xs text-text-secondary">SHA-256 Checksum verified official police files</p>
+                    </div>
+                    <button onclick="toggleModal('modal-upload-doc', true)" class="bg-saffron hover:bg-orange-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 self-start sm:self-auto shadow-sm">
+                        <i class="fa-solid fa-upload"></i> Attach Document
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="documentsGrid">
+                    <!-- Documents populated dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- TAB CONTENT 3: ASSIGNED OFFICERS -->
+            <div id="ctab-content-officers" class="hidden flex-col gap-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-subtle">
+                <div class="border-b border-gray-100 pb-3">
+                    <h3 class="font-bold text-lg text-flag-navy">Assigned Investigation Team</h3>
+                    <p class="text-xs text-text-secondary">Officers with clearance privileges for this case</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                    <div class="p-4 bg-gray-50 rounded-2xl border border-gray-200 flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-xl bg-flag-navy text-white flex items-center justify-center font-bold text-base shadow">
+                            RK
+                        </div>
+                        <div>
+                            <h4 id="officerLeadName" class="font-bold text-sm text-flag-navy">Sgt. Rajesh Kumar</h4>
+                            <span class="text-[11px] text-saffron font-bold block">Lead Investigator</span>
+                            <span class="text-[10px] text-gray-500">ID: IND-OFF-8832</span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-gray-50 rounded-2xl border border-gray-200 flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-xl bg-flag-green text-white flex items-center justify-center font-bold text-base shadow">
+                            PV
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm text-flag-navy">Insp. Priya Verma</h4>
+                            <span class="text-[11px] text-flag-green font-bold block">Cyber Forensic Expert</span>
+                            <span class="text-[10px] text-gray-500">ID: IND-OFF-4412</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB CONTENT 4: ACTIVITY -->
+            <div id="ctab-content-activity" class="hidden flex-col gap-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-subtle">
+                <div class="border-b border-gray-100 pb-3">
+                    <h3 class="font-bold text-lg text-flag-navy">Case Activity Log</h3>
+                    <p class="text-xs text-text-secondary">Immutable audit trace for case modifications</p>
+                </div>
+
+                <div class="space-y-3 text-xs">
+                    <div class="p-3 bg-gray-50 rounded-xl border border-gray-200 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-file-circle-check text-flag-green"></i>
+                            <span class="font-bold text-text-primary">Evidence FIR_001.pdf uploaded and cryptographically signed</span>
+                        </div>
+                        <span class="text-[10px] text-gray-400">10 mins ago</span>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-xl border border-gray-200 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-user-plus text-saffron"></i>
+                            <span class="font-bold text-text-primary">Officer assignment updated by Central Command</span>
+                        </div>
+                        <span class="text-[10px] text-gray-400">Yesterday</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- VIEW 4: DOCUMENT MANAGEMENT HUB -->
+        <main id="view-documents" class="hidden flex-col gap-6 animate-fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-flag-navy tracking-tight">DOCUMENT MANAGEMENT</h2>
+                    <p class="text-xs sm:text-sm text-text-secondary mt-0.5">Repository of verified digital evidence, FIR statements & legal briefs</p>
+                </div>
+                
+                <button onclick="toggleModal('modal-upload-doc', true)" class="bg-saffron hover:bg-orange-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2 self-start sm:self-auto">
+                    <i class="fa-solid fa-upload"></i> Upload Document
+                </button>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-subtle flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-saffron"></i>
+                    <input 
+                        type="text" 
+                        id="docSearchInput"
+                        onkeyup="filterDocumentsTable()"
+                        placeholder="Search documents..." 
+                        class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-saffron/40"
+                    />
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <select id="docFilterCase" onchange="filterDocumentsTable()" class="px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-flag-navy focus:outline-none focus:ring-2 focus:ring-saffron">
+                        <option value="">Case: All</option>
+                        <option value="CASE-001">CASE-001</option>
+                        <option value="CASE-002">CASE-002</option>
+                        <option value="CASE-003">CASE-003</option>
+                    </select>
+
+                    <select id="docFilterType" onchange="filterDocumentsTable()" class="px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-flag-navy focus:outline-none focus:ring-2 focus:ring-saffron">
+                        <option value="">Type: All</option>
+                        <option value="FIR">FIR</option>
+                        <option value="Witness">Witness Statement</option>
+                        <option value="Report">Forensic Report</option>
+                        <option value="Legal">Legal Filing</option>
+                    </select>
+
+                    <select id="docFilterClass" onchange="filterDocumentsTable()" class="px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-flag-navy focus:outline-none focus:ring-2 focus:ring-saffron">
+                        <option value="">Classification: All</option>
+                        <option value="Confidential">Confidential</option>
+                        <option value="Restricted">Restricted</option>
+                        <option value="Secret">Secret</option>
+                    </select>
+
+                    <select id="docFilterDate" onchange="filterDocumentsTable()" class="px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-flag-navy focus:outline-none focus:ring-2 focus:ring-saffron">
+                        <option value="recent">Latest First</option>
+                        <option value="oldest">Oldest First</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Documents Table -->
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-subtle overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-white text-[11px] uppercase tracking-wider font-extrabold">
+                                <th class="py-4 px-5">Document</th>
+                                <th class="py-4 px-5">Case</th>
+                                <th class="py-4 px-5">Version</th>
+                                <th class="py-4 px-5">Status</th>
+                                <th class="py-4 px-5 text-center">View</th>
+                            </tr>
+                        </thead>
+                        <tbody id="documentsMasterTableBody" class="divide-y divide-gray-100 text-xs text-text-primary">
+                            <!-- Populated via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: DOCUMENT PREVIEW & INTEGRITY DETAILS -->
+    <div id="modal-doc-details-full" class="fixed inset-0 bg-slate-900/75 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-gray-200 animate-fade-in flex flex-col gap-5 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-lg font-bold shadow-sm">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-extrabold text-saffron uppercase tracking-widest block">DOCUMENT DETAILS</span>
+                        <h3 id="modalDocTitleName" class="text-xl font-black text-flag-navy leading-tight">FIR_001.pdf</h3>
+                    </div>
+                </div>
+                <button onclick="toggleModal('modal-doc-details-full', false)" class="w-8 h-8 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center text-base">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Sub-Navigation -->
+            <div class="flex items-center gap-1.5 bg-gray-100 p-1.5 rounded-2xl border border-gray-200">
+                <button id="doc-subtab-preview" onclick="switchDocDetailSubTab('preview')" class="doc-subtab-btn flex-1 py-2 rounded-xl text-xs font-bold transition-all bg-flag-navy text-white shadow-sm">
+                    <i class="fa-solid fa-eye mr-1"></i> Preview
+                </button>
+                <button id="doc-subtab-versions" onclick="switchDocDetailSubTab('versions')" class="doc-subtab-btn flex-1 py-2 rounded-xl text-xs font-bold transition-all text-gray-600 hover:bg-gray-200">
+                    <i class="fa-solid fa-code-branch mr-1"></i> Versions
+                </button>
+                <button id="doc-subtab-activity" onclick="switchDocDetailSubTab('activity')" class="doc-subtab-btn flex-1 py-2 rounded-xl text-xs font-bold transition-all text-gray-600 hover:bg-gray-200">
+                    <i class="fa-solid fa-timeline mr-1"></i> Activity
+                </button>
+                <button id="doc-subtab-integrity" onclick="switchDocDetailSubTab('integrity')" class="doc-subtab-btn flex-1 py-2 rounded-xl text-xs font-bold transition-all text-gray-600 hover:bg-gray-200">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> Integrity
+                </button>
+            </div>
+
+            <!-- Subpanels -->
+            <div class="flex flex-col gap-5">
+                <div id="doc-panel-preview" class="doc-subpanel space-y-4">
+                    <div class="bg-slate-900 text-slate-100 p-5 rounded-2xl font-mono text-xs leading-relaxed border border-slate-800 space-y-2">
+                        <div class="text-saffron font-bold text-center border-b border-slate-700 pb-2">
+                            [OFFICIAL EVIDENCE PREVIEW]
+                        </div>
+                        <p><span class="text-emerald-400">FILE NAME:</span> <span id="previewModalFileName">FIR_001.pdf</span></p>
+                        <p><span class="text-emerald-400">RESTRICTION:</span> CONFIDENTIAL - GOVT CLEARANCE REQUIRED</p>
+                        <div class="bg-slate-800 p-3 rounded-xl text-[11px] text-slate-300 mt-2">
+                            "First Information Report registered at Cyber Division Node under Section 420/468. Cryptographic checksum matched with central server."
+                        </div>
+                    </div>
+
+                    <div class="border border-gray-200 rounded-2xl p-4 bg-gray-50/80 space-y-3">
+                        <h4 class="text-xs font-black text-flag-navy uppercase tracking-wider border-b border-gray-200 pb-2 flex items-center justify-between">
+                            <span>Metadata</span>
+                            <i class="fa-solid fa-circle-info text-saffron"></i>
+                        </h4>
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div>
+                                <span class="text-gray-400 text-[10px] font-bold block uppercase">Case</span>
+                                <span id="metaCaseId" class="font-extrabold text-saffron">CASE-001</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-400 text-[10px] font-bold block uppercase">Type</span>
+                                <span id="metaDocType" class="font-extrabold text-flag-navy">FIR</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-400 text-[10px] font-bold block uppercase">Classification</span>
+                                <span id="metaClassification" class="font-extrabold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md inline-block">Confidential</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-400 text-[10px] font-bold block uppercase">Uploaded by</span>
+                                <span id="metaUploadedBy" class="font-bold text-gray-700">Officer A</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="doc-panel-versions" class="doc-subpanel hidden space-y-3">
+                    <h4 class="text-xs font-black text-flag-navy uppercase tracking-wider">Version History</h4>
+                    <div class="space-y-2 text-xs">
+                        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between">
+                            <div>
+                                <span class="font-black text-flag-green">v3 (Current Version)</span>
+                                <p class="text-[11px] text-gray-600">Updated with forensic checksum validation</p>
+                            </div>
+                            <span class="text-[10px] font-bold text-gray-500">26 Aug 2026</span>
+                        </div>
+                        <div class="p-3 bg-gray-50 border border-gray-200 rounded-xl flex items-center justify-between">
+                            <div>
+                                <span class="font-bold text-flag-navy">v1</span>
+                                <p class="text-[11px] text-gray-600">Original upload</p>
+                            </div>
+                            <span class="text-[10px] text-gray-500">12 Aug 2026</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="doc-panel-activity" class="doc-subpanel hidden space-y-3">
+                    <h4 class="text-xs font-black text-flag-navy uppercase tracking-wider">Document Activity Log</h4>
+                    <div class="space-y-2.5 text-xs">
+                        <div class="p-3 bg-gray-50 rounded-xl border border-gray-200 flex items-start gap-3">
+                            <i class="fa-solid fa-eye text-blue-600 mt-0.5"></i>
+                            <div>
+                                <p class="font-bold text-flag-navy">Viewed by Lead Officer</p>
+                                <span class="text-[10px] text-gray-500">26 Aug 2026, 14:10 IST</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="doc-panel-integrity" class="doc-subpanel hidden space-y-3">
+                    <div class="border border-emerald-300 bg-emerald-50/80 rounded-2xl p-5 space-y-3">
+                        <h4 class="text-xs font-black text-flag-green uppercase tracking-wider border-b border-emerald-200 pb-2">
+                            Integrity Verification
+                        </h4>
+                        <div class="p-3 bg-white rounded-xl border border-emerald-300 flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm font-bold shrink-0">
+                                ✓
+                            </div>
+                            <div>
+                                <span class="font-black text-flag-green text-sm block">VERIFIED TAMPER-PROOF</span>
+                                <p class="text-xs font-bold text-gray-700">Digital signature and checksum intact</p>
+                            </div>
+                        </div>
+                        <div class="bg-emerald-100/70 p-3 rounded-xl font-mono text-[10px] text-flag-navy break-all border border-emerald-200">
+                            <strong>SHA-256:</strong> e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+                <span class="text-[11px] text-flag-green font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-check"></i> AES-256 Verified
+                </span>
+                <button onclick="showToast('Downloading document PDF...')" class="bg-flag-navy hover:bg-blue-950 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-download"></i> Download Copy
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: UPLOAD DOCUMENT -->
+    <div id="modal-upload-doc" class="fixed inset-0 bg-slate-900/75 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-200 animate-fade-in flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                <h3 class="text-lg font-black text-flag-navy flex items-center gap-2">
+                    <i class="fa-solid fa-upload text-saffron"></i> Upload Document
+                </h3>
+                <button onclick="toggleModal('modal-upload-doc', false)" class="w-8 h-8 rounded-xl bg-gray-100 text-gray-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleUploadDocSubmit(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Document Title</label>
+                    <input type="text" id="uploadDocTitle" required placeholder="e.g. Audit_Report_Node.pdf" class="w-full p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-saffron">
+                </div>
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Target Case</label>
+                    <select id="uploadDocCase" class="w-full p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-saffron">
+                        <option value="CASE-001">CASE-001 (Fraud Investigation)</option>
+                        <option value="CASE-002">CASE-002 (Investigation X)</option>
+                        <option value="CASE-003">CASE-003 (Legal Filing Y)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Document Type</label>
+                    <select id="uploadDocType" class="w-full p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-saffron">
+                        <option value="FIR">FIR Report</option>
+                        <option value="Witness">Witness Statement</option>
+                        <option value="Report">Forensic Report</option>
+                        <option value="Legal">Legal Brief</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Classification</label>
+                    <select id="uploadDocClass" class="w-full p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-saffron">
+                        <option value="Confidential">Confidential</option>
+                        <option value="Restricted">Restricted</option>
+                        <option value="Secret">Secret</option>
+                    </select>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="toggleModal('modal-upload-doc', false)" class="px-4 py-2 rounded-xl bg-gray-100 font-bold text-gray-600">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-saffron text-white font-bold shadow hover:bg-orange-600">Upload & Sign</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CREATE CASE -->
+    <div id="modal-create-case" class="fixed inset-0 bg-slate-900/75 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-200 animate-fade-in flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                <h3 class="text-lg font-black text-flag-navy flex items-center gap-2">
+                    <i class="fa-solid fa-folder-plus text-saffron"></i> New Case Record
+                </h3>
+                <button onclick="toggleModal('modal-create-case', false)" class="w-8 h-8 rounded-xl bg-gray-100 text-gray-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleCreateCaseSubmit(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Case Title</label>
+                    <input type="text" id="newCaseTitle" required placeholder="e.g. Identity Spoofing Node 7" class="w-full p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-saffron">
+                </div>
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Classification Category</label>
+                    <input type="text" id="newCaseCategory" required placeholder="e.g. Cyber Identity Fraud" class="w-full p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-saffron">
+                </div>
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Lead Investigator</label>
+                    <input type="text" id="newCaseOfficer" required placeholder="e.g. Insp. Priya Verma" class="w-full p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-saffron">
+                </div>
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Brief Description</label>
+                    <textarea id="newCaseDesc" rows="3" required placeholder="Case summary and preliminary findings..." class="w-full p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-saffron"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="toggleModal('modal-create-case', false)" class="px-4 py-2 rounded-xl bg-gray-100 font-bold text-gray-600">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-flag-navy text-white font-bold shadow hover:bg-blue-900">Create Case</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toastNotification" class="fixed bottom-6 right-6 bg-flag-navy text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl border border-saffron/40 hidden items-center gap-3 z-50 animate-fade-in">
+        <i class="fa-solid fa-circle-check text-saffron text-sm"></i>
+        <span id="toastMessage">Action completed successfully</span>
+    </div>
+
+    <script>
+        // Primary Data Store
+        let casesData = [
+            {
+                id: 'CASE-001',
+                name: 'Fraud Investigation',
+                status: 'ACTIVE',
+                docsCount: 3,
+                officer: 'Sgt. Rajesh Kumar',
+                date: '12 Aug 2026',
+                classification: 'Financial Fraud & Identity Theft',
+                description: 'Investigation into unauthorized identity spoofing, illegal bank account creations, and multi-tier fraudulent financial transfers detected across regional identity nodes.'
+            },
+            {
+                id: 'CASE-002',
+                name: 'Investigation X',
+                status: 'PENDING',
+                docsCount: 1,
+                officer: 'Insp. Priya Verma',
+                date: '05 Aug 2026',
+                classification: 'Cyber Heist Surveillance',
+                description: 'Cross-border digital biometric anomaly audit following flagged logins on regional portal nodes.'
+            },
+            {
+                id: 'CASE-003',
+                name: 'Legal Filing Y',
+                status: 'CLOSED',
+                docsCount: 1,
+                officer: 'Adv. Amit Roy',
+                date: '28 Jul 2026',
+                classification: 'Land Registry Dispute',
+                description: 'Biometric deed verification dispute resolved in High Court session.'
+            }
+        ];
+
+        let documentsMasterList = [
+            {
+                document: 'FIR_001.pdf',
+                caseId: 'CASE-001',
+                version: 'v3',
+                status: 'Valid',
+                statusCode: 'valid',
+                type: 'FIR',
+                classification: 'Confidential',
+                uploadedBy: 'Officer A',
+                uploadedDate: '26 Aug 2026'
+            },
+            {
+                document: 'Witness_Statement.pdf',
+                caseId: 'CASE-001',
+                version: 'v1',
+                status: 'Valid',
+                statusCode: 'valid',
+                type: 'Witness',
+                classification: 'Confidential',
+                uploadedBy: 'Sgt. Rajesh Kumar',
+                uploadedDate: '26 Aug 2026'
+            },
+            {
+                document: 'Forensic_Report.pdf',
+                caseId: 'CASE-001',
+                version: 'v2',
+                status: 'Valid',
+                statusCode: 'valid',
+                type: 'Report',
+                classification: 'Restricted',
+                uploadedBy: 'Insp. Priya Verma',
+                uploadedDate: '25 Aug 2026'
+            },
+            {
+                document: 'Legal_Brief_003.pdf',
+                caseId: 'CASE-003',
+                version: 'v4',
+                status: 'Valid',
+                statusCode: 'valid',
+                type: 'Legal',
+                classification: 'Secret',
+                uploadedBy: 'Adv. Amit Roy',
+                uploadedDate: '24 Aug 2026'
+            }
+        ];
+
+        let currentFilter = 'ALL';
+        let currentSelectedCase = 'CASE-001';
+
+        window.onload = function() {
+            renderCasesTable();
+            renderMasterDocumentsTable();
+            updateCounts();
+        };
+
+        /* View Switching Logic */
+        function switchView(viewName, caseId = null, tabName = 'overview') {
+            const views = ['view-dashboard', 'view-cases', 'view-case-detail', 'view-documents'];
+            views.forEach(v => {
+                const el = document.getElementById(v);
+                if (el) el.classList.add('hidden');
+            });
+
+            // Reset navigation active state styling
+            const navs = ['nav-dash', 'nav-cases', 'nav-docs'];
+            navs.forEach(n => {
+                const navEl = document.getElementById(n);
+                if (navEl) navEl.className = "px-3.5 py-2 rounded-xl text-xs font-bold transition-all text-gray-600 hover:bg-gray-100 flex items-center gap-2";
+            });
+
+            if (viewName === 'dashboard') {
+                document.getElementById('view-dashboard').classList.remove('hidden');
+                document.getElementById('nav-dash').className = "px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-flag-navy text-white flex items-center gap-2 shadow-sm";
+            } else if (viewName === 'cases') {
+                document.getElementById('view-cases').classList.remove('hidden');
+                document.getElementById('nav-cases').className = "px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-flag-navy text-white flex items-center gap-2 shadow-sm";
+                renderCasesTable();
+            } else if (viewName === 'documents') {
+                document.getElementById('view-documents').classList.remove('hidden');
+                document.getElementById('nav-docs').className = "px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-flag-navy text-white flex items-center gap-2 shadow-sm";
+                renderMasterDocumentsTable();
+            } else if (viewName === 'case-detail') {
+                document.getElementById('view-case-detail').classList.remove('hidden');
+                document.getElementById('nav-cases').className = "px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-flag-navy text-white flex items-center gap-2 shadow-sm";
+                if (caseId) openCaseDetail(caseId, tabName);
+            }
+        }
+
+        /* Cases Table Rendering & Filters */
+        function renderCasesTable() {
+            const tbody = document.getElementById('casesTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            const searchVal = (document.getElementById('caseSearchInput')?.value || '').toLowerCase();
+
+            let filtered = casesData.filter(c => {
+                const matchesFilter = (currentFilter === 'ALL') || (c.status === currentFilter);
+                const matchesSearch = c.name.toLowerCase().includes(searchVal) || c.id.toLowerCase().includes(searchVal) || c.officer.toLowerCase().includes(searchVal);
+                return matchesFilter && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-gray-400 font-medium">No matching cases found.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-orange-50/30 transition-colors border-b border-gray-100 cursor-pointer";
+                tr.onclick = (e) => {
+                    if (e.target.tagName !== 'BUTTON' && !e.target.closest('button')) {
+                        openCaseDetail(c.id);
+                    }
+                };
+
+                let badge = `<span class="bg-emerald-100 text-flag-green font-bold text-[11px] px-2.5 py-1 rounded-full border border-emerald-200">ACTIVE</span>`;
+                if (c.status === 'PENDING') badge = `<span class="bg-amber-100 text-amber-700 font-bold text-[11px] px-2.5 py-1 rounded-full border border-amber-200">PENDING</span>`;
+                if (c.status === 'CLOSED') badge = `<span class="bg-gray-100 text-gray-600 font-bold text-[11px] px-2.5 py-1 rounded-full border border-gray-200">CLOSED</span>`;
+
+                tr.innerHTML = `
+                    <td class="py-3.5 px-5">
+                        <span class="font-black text-saffron text-xs block">${c.id}</span>
+                        <span class="font-bold text-flag-navy text-sm">${c.name}</span>
+                    </td>
+                    <td class="py-3.5 px-5 font-semibold text-gray-600">${c.classification}</td>
+                    <td class="py-3.5 px-5 font-bold text-gray-800">${c.officer}</td>
+                    <td class="py-3.5 px-5">${badge}</td>
+                    <td class="py-3.5 px-5 text-center font-extrabold text-flag-navy">${c.docsCount}</td>
+                    <td class="py-3.5 px-5 text-center">
+                        <button onclick="openCaseDetail('${c.id}')" class="px-3 py-1.5 rounded-xl bg-flag-navy text-white text-xs font-bold hover:bg-blue-950 transition-all shadow-sm">
+                            Open Brief
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterCases(status) {
+            currentFilter = status;
+            ['ALL', 'ACTIVE', 'PENDING', 'CLOSED'].forEach(s => {
+                const btn = document.getElementById(`case-filter-${s}`);
+                if (btn) {
+                    if (s === status) {
+                        btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all bg-flag-navy text-white shadow-sm";
+                    } else {
+                        btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all text-gray-600 hover:bg-gray-100";
+                    }
+                }
+            });
+            renderCasesTable();
+        }
+
+        /* Case Detail & Subtabs */
+        function openCaseDetail(caseId, tabName = 'overview') {
+            currentSelectedCase = caseId;
+            const cObj = casesData.find(c => c.id === caseId) || casesData[0];
+
+            document.getElementById('detailCaseId').innerText = cObj.id;
+            document.getElementById('detailCaseTitle').innerText = cObj.name;
+            document.getElementById('detailCreatedDate').innerText = cObj.date;
+            document.getElementById('detailClassification').innerText = cObj.classification;
+            document.getElementById('detailLeadOfficer').innerText = cObj.officer;
+            document.getElementById('officerLeadName').innerText = cObj.officer;
+            document.getElementById('detailDescription').innerText = cObj.description;
+
+            // Update badge
+            let badgeHtml = `<span class="w-1.5 h-1.5 rounded-full bg-flag-green animate-pulse"></span> ACTIVE`;
+            if (cObj.status === 'PENDING') badgeHtml = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> PENDING`;
+            if (cObj.status === 'CLOSED') badgeHtml = `<span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> CLOSED`;
+            document.getElementById('detailCaseBadge').innerHTML = badgeHtml;
+
+            // Render documents list for this case
+            const caseDocs = documentsMasterList.filter(d => d.caseId === caseId);
+            document.getElementById('docTabBadge').innerText = caseDocs.length;
+
+            const grid = document.getElementById('documentsGrid');
+            const quickList = document.getElementById('quickDocOverviewList');
+            grid.innerHTML = '';
+            quickList.innerHTML = '';
+
+            if (caseDocs.length === 0) {
+                grid.innerHTML = `<p class="col-span-3 text-xs text-gray-400 font-medium p-4">No documents attached yet.</p>`;
+                quickList.innerHTML = `<p class="text-xs text-gray-400 p-2">No quick files attached.</p>`;
+            } else {
+                caseDocs.forEach(doc => {
+                    // Quick List Item
+                    const qDiv = document.createElement('div');
+                    qDiv.onclick = () => openDocumentDetails(doc.document);
+                    qDiv.className = "p-3 bg-gray-50 hover:bg-orange-50/50 rounded-xl border border-gray-200 hover:border-saffron/40 transition-all flex items-center justify-between cursor-pointer group";
+                    qDiv.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center font-bold text-xs">
+                                <i class="fa-solid fa-file-pdf"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-xs font-bold text-flag-navy group-hover:text-saffron transition-colors">${doc.document}</h5>
+                                <span class="text-[10px] text-gray-500">${doc.type} • ${doc.uploadedDate}</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-xs text-gray-400 group-hover:text-saffron"></i>
+                    `;
+                    quickList.appendChild(qDiv);
+
+                    // Grid Item
+                    const gDiv = document.createElement('div');
+                    gDiv.onclick = () => openDocumentDetails(doc.document);
+                    gDiv.className = "p-4 bg-gray-50 hover:bg-orange-50/40 rounded-2xl border border-gray-200 hover:border-saffron/40 transition-all cursor-pointer group flex flex-col justify-between gap-3";
+                    gDiv.innerHTML = `
+                        <div class="flex items-start justify-between">
+                            <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-lg font-bold">
+                                <i class="fa-solid fa-file-pdf"></i>
+                            </div>
+                            <span class="text-[10px] bg-emerald-100 text-flag-green font-bold px-2 py-0.5 rounded-full border border-emerald-200">SHA-256 Valid</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm text-flag-navy group-hover:text-saffron transition-colors">${doc.document}</h4>
+                            <p class="text-[11px] text-gray-500 mt-0.5">Type: ${doc.type} | Version: ${doc.version}</p>
+                        </div>
+                        <div class="pt-2 border-t border-gray-200/80 flex items-center justify-between text-[10px] text-gray-400">
+                            <span>${doc.uploadedBy}</span>
+                            <span class="font-bold text-saffron group-hover:underline">Inspect →</span>
+                        </div>
+                    `;
+                    grid.appendChild(gDiv);
+                });
+            }
+
+            switchView('case-detail');
+            switchCaseTab(tabName);
+        }
+
+        function switchCaseTab(tabName) {
+            ['overview', 'documents', 'officers', 'activity'].forEach(t => {
+                document.getElementById(`ctab-content-${t}`)?.classList.add('hidden');
+                const btn = document.getElementById(`c-tab-${t}`);
+                if (btn) btn.className = "case-detail-tab px-4 py-2 rounded-xl text-xs font-bold transition-all text-text-secondary hover:bg-gray-200/60";
+            });
+
+            document.getElementById(`ctab-content-${tabName}`)?.classList.remove('hidden');
+            const activeBtn = document.getElementById(`c-tab-${tabName}`);
+            if (activeBtn) activeBtn.className = "case-detail-tab px-4 py-2 rounded-xl text-xs font-bold transition-all tab-btn-active";
+        }
+
+        /* Document Hub Rendering & Filtering */
+        function renderMasterDocumentsTable(data = documentsMasterList) {
+            const tbody = document.getElementById('documentsMasterTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-gray-400 font-medium">No matching documents found.</td></tr>`;
+                return;
+            }
+
+            data.forEach(doc => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-orange-50/30 transition-colors border-b border-gray-100";
+
+                tr.innerHTML = `
+                    <td class="py-3.5 px-5 font-bold text-flag-navy flex items-center gap-2.5">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-base"></i>
+                        <span>${doc.document}</span>
+                    </td>
+                    <td class="py-3.5 px-5 font-extrabold text-saffron">${doc.caseId}</td>
+                    <td class="py-3.5 px-5 font-bold text-gray-600">${doc.version}</td>
+                    <td class="py-3.5 px-5">
+                        <span class="bg-emerald-100 text-flag-green font-bold text-[11px] px-2.5 py-1 rounded-full border border-emerald-200 inline-flex items-center gap-1">
+                            <i class="fa-solid fa-check text-[10px]"></i> Valid
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-5 text-center">
+                        <button onclick="openDocumentDetails('${doc.document}')" class="w-8 h-8 rounded-xl bg-gray-100 hover:bg-saffron hover:text-white text-flag-navy transition-all inline-flex items-center justify-center text-sm shadow-sm" title="View Details">
+                            <i class="fa-solid fa-eye text-xs"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterDocumentsTable() {
+            const searchVal = (document.getElementById('docSearchInput')?.value || '').toLowerCase();
+            const caseVal = document.getElementById('docFilterCase')?.value;
+            const typeVal = document.getElementById('docFilterType')?.value;
+            const classVal = document.getElementById('docFilterClass')?.value;
+
+            let filtered = documentsMasterList.filter(d => {
+                const matchesSearch = d.document.toLowerCase().includes(searchVal) || d.caseId.toLowerCase().includes(searchVal) || d.uploadedBy.toLowerCase().includes(searchVal);
+                const matchesCase = !caseVal || d.caseId === caseVal;
+                const matchesType = !typeVal || d.type === typeVal;
+                const matchesClass = !classVal || d.classification === classVal;
+                return matchesSearch && matchesCase && matchesType && matchesClass;
+            });
+
+            renderMasterDocumentsTable(filtered);
+        }
+
+        /* Document Modal Detail Switcher */
+        function openDocumentDetails(docName) {
+            const docObj = documentsMasterList.find(d => d.document === docName) || documentsMasterList[0];
+
+            document.getElementById('modalDocTitleName').innerText = docObj.document;
+            document.getElementById('previewModalFileName').innerText = docObj.document;
+            document.getElementById('metaCaseId').innerText = docObj.caseId;
+            document.getElementById('metaDocType').innerText = docObj.type;
+            document.getElementById('metaClassification').innerText = docObj.classification;
+            document.getElementById('metaUploadedBy').innerText = docObj.uploadedBy;
+
+            switchDocDetailSubTab('preview');
+            toggleModal('modal-doc-details-full', true);
+        }
+
+        function switchDocDetailSubTab(tabName) {
+            ['preview', 'versions', 'activity', 'integrity'].forEach(t => {
+                document.getElementById(`doc-panel-${t}`)?.classList.add('hidden');
+                const btn = document.getElementById(`doc-subtab-${t}`);
+                if (btn) btn.className = "doc-subtab-btn flex-1 py-2 rounded-xl text-xs font-bold transition-all text-gray-600 hover:bg-gray-200";
+            });
+
+            document.getElementById(`doc-panel-${tabName}`)?.classList.remove('hidden');
+            const activeBtn = document.getElementById(`doc-subtab-${tabName}`);
+            if (activeBtn) activeBtn.className = "doc-subtab-btn flex-1 py-2 rounded-xl text-xs font-bold transition-all bg-flag-navy text-white shadow-sm";
+        }
+
+        /* Modals & Forms */
+        function toggleModal(modalId, show) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function handleCreateCaseSubmit(e) {
+            e.preventDefault();
+            const newId = `CASE-00${casesData.length + 1}`;
+            const title = document.getElementById('newCaseTitle').value;
+            const cat = document.getElementById('newCaseCategory').value;
+            const officer = document.getElementById('newCaseOfficer').value;
+            const desc = document.getElementById('newCaseDesc').value;
+
+            const newCase = {
+                id: newId,
+                name: title,
+                status: 'ACTIVE',
+                docsCount: 0,
+                officer: officer,
+                date: '26 Aug 2026',
+                classification: cat,
+                description: desc
+            };
+
+            casesData.unshift(newCase);
+            updateCounts();
+            toggleModal('modal-create-case', false);
+            e.target.reset();
+            showToast(`Case ${newId} created successfully`);
+            openCaseDetail(newId);
+        }
+
+        function handleUploadDocSubmit(e) {
+            e.preventDefault();
+            const title = document.getElementById('uploadDocTitle').value;
+            const caseId = document.getElementById('uploadDocCase').value;
+            const type = document.getElementById('uploadDocType').value;
+            const classification = document.getElementById('uploadDocClass').value;
+
+            const newDoc = {
+                document: title.endsWith('.pdf') ? title : `${title}.pdf`,
+                caseId: caseId,
+                version: 'v1',
+                status: 'Valid',
+                statusCode: 'valid',
+                type: type,
+                classification: classification,
+                uploadedBy: 'Officer A',
+                uploadedDate: '26 Aug 2026'
+            };
+
+            documentsMasterList.unshift(newDoc);
+            
+            // Increment case count
+            const targetCase = casesData.find(c => c.id === caseId);
+            if (targetCase) targetCase.docsCount++;
+
+            updateCounts();
+            toggleModal('modal-upload-doc', false);
+            e.target.reset();
+            showToast(`Document ${newDoc.document} uploaded & signed`);
+            
+            if (!document.getElementById('view-case-detail').classList.contains('hidden')) {
+                openCaseDetail(caseId, 'documents');
+            } else if (!document.getElementById('view-documents').classList.contains('hidden')) {
+                renderMasterDocumentsTable();
+            }
+        }
+
+        /* Utilities */
+        function updateCounts() {
+            document.getElementById('count-all').innerText = casesData.length;
+            document.getElementById('count-active').innerText = casesData.filter(c => c.status === 'ACTIVE').length;
+            document.getElementById('count-pending').innerText = casesData.filter(c => c.status === 'PENDING').length;
+            document.getElementById('count-closed').innerText = casesData.filter(c => c.status === 'CLOSED').length;
+            document.getElementById('statActiveCasesCount').innerText = casesData.filter(c => c.status === 'ACTIVE').length;
+            document.getElementById('statTotalDocsCount').innerText = documentsMasterList.length;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').innerText = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        function changeLanguage(code, label) {
+            document.getElementById('currentLangLabel').innerText = label;
+            showToast(`Language switched to ${label}`);
+        }
+
+        function handleGlobalSearch(e) {
+            if (e.key === 'Enter') {
+                const query = e.target.value;
+                if (query.trim() !== '') {
+                    showToast(`Filtering view for query: "${query}"`);
+                    switchView('cases');
+                    document.getElementById('caseSearchInput').value = query;
+                    renderCasesTable();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
